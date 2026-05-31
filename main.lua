@@ -18,12 +18,19 @@ local function hsv_to_color(hue, saturation, value)
 	local second = chroma * (1 - math.abs((hue / 60) % 2 - 1))
 	local base = value - chroma
 	local red, green, blue
-	if hue < 60 then red, green, blue = chroma, second, 0
-	elseif hue < 120 then red, green, blue = second, chroma, 0
-	elseif hue < 180 then red, green, blue = 0, chroma, second
-	elseif hue < 240 then red, green, blue = 0, second, chroma
-	elseif hue < 300 then red, green, blue = second, 0, chroma
-	else red, green, blue = chroma, 0, second end
+	if hue < 60 then
+		red, green, blue = chroma, second, 0
+	elseif hue < 120 then
+		red, green, blue = second, chroma, 0
+	elseif hue < 180 then
+		red, green, blue = 0, chroma, second
+	elseif hue < 240 then
+		red, green, blue = 0, second, chroma
+	elseif hue < 300 then
+		red, green, blue = second, 0, chroma
+	else
+		red, green, blue = chroma, 0, second
+	end
 	red, green, blue = red + base, green + base, blue + base
 	local luminance = 0.299 * red + 0.587 * green + 0.114 * blue
 	return string.format("#%02x%02x%02x",
@@ -41,22 +48,32 @@ end
 -- yellow/green/cyan to blue within a week, blue to violet over the year, then
 -- on into magenta beyond a year. Continuous, no hue jumps.
 local function age_style(age)
-	if age < DAY then return lerp(age, 0, DAY, 0, 30), 0.68                 -- red -> orange
-	elseif age < 8 * DAY then return lerp(age, DAY, 8 * DAY, 30, 180), 0.68 -- orange -> cyan
-	elseif age < YEAR then return lerp(age, 8 * DAY, YEAR, 180, 270), 0.68  -- cyan -> violet
-	else return lerp(age, YEAR, 10 * YEAR, 270, 320), 0.68 end              -- violet -> magenta
+	if age < DAY then
+		return lerp(age, 0, DAY, 0, 30), 0.68     -- red -> orange
+	elseif age < 8 * DAY then
+		return lerp(age, DAY, 8 * DAY, 30, 180), 0.68 -- orange -> cyan
+	elseif age < YEAR then
+		return lerp(age, 8 * DAY, YEAR, 180, 270), 0.68 -- cyan -> violet
+	else
+		return lerp(age, YEAR, 10 * YEAR, 270, 320), 0.68
+	end -- violet -> magenta
 end
 
 -- Compact age label: single uppercase unit letter, at most two digits.
 -- Minutes and months share "M" but are told apart by hue (orange vs blue).
 local function readable_age(age)
-	if age < 60 then return string.format("%dS", age)                              -- 0..59
-	elseif age < 3600 then return string.format("%dM", age // 60)                  -- 1..59
-	elseif age < 86400 then return string.format("%dH", age // 3600)               -- 1..23
-	elseif age < 86400 * 30 then return string.format("%dD", age // 86400)         -- 1..29
-	elseif age < 86400 * 365 then return string.format("%dM", age // (86400 * 30)) -- 1..12
+	if age < 60 then
+		return string.format("%dS", age)    -- 0..59
+	elseif age < 3600 then
+		return string.format("%dM", age // 60) -- 1..59
+	elseif age < DAY then
+		return string.format("%dH", age // 3600) -- 1..23
+	elseif age < 61 * DAY then
+		return string.format("%dD", age // DAY) -- 1..60
+	elseif age < YEAR then
+		return string.format("%dM", age // MONTH) -- 2..12
 	else
-		local years = age // (86400 * 365)
+		local years = age // YEAR
 		return string.format("%dY", years > 99 and 99 or years)
 	end
 end

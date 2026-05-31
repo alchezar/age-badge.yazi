@@ -55,12 +55,12 @@ require("age-badge"):setup {
 
 The chip color is derived from the file's modification time (`cha.mtime`) compared to the current time. Hue is mapped across fixed time bands so recent files get most of the resolution:
 
-| Age             | Color                    |
-| --------------- | ------------------------ |
-| up to 1 day     | red -> orange            |
-| 1 - 8 days      | orange -> yellow -> cyan |
-| 8 days - 1 year | cyan -> blue -> violet   |
-| over 1 year     | violet -> magenta        |
+| Age             | Color                             |
+| --------------- | --------------------------------- |
+| up to 1 day     | red -> orange                     |
+| 1 - 8 days      | orange -> yellow -> green -> cyan |
+| 8 days - 1 year | cyan -> blue -> violet            |
+| over 1 year     | violet -> magenta                 |
 
 The label uses one letter per unit, capped at two digits:
 
@@ -69,8 +69,8 @@ The label uses one letter per unit, capped at two digits:
 | `S`    | seconds | 0-59  |
 | `M`    | minutes | 1-59  |
 | `H`    | hours   | 1-23  |
-| `D`    | days    | 1-29  |
-| `M`    | months  | 1-12  |
+| `D`    | days    | 1-60  |
+| `M`    | months  | 2-12  |
 | `Y`    | years   | 1-99  |
 
 Minutes and months share the letter `M`, but they are never confused because their colors differ (orange vs. blue).
